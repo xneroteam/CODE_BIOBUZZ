@@ -15,6 +15,9 @@ public class TeleOP extends LinearOpMode {
     private DcMotorEx rearRightDrive;
 
     static final double DEADBAND = 0.05;
+    // Flip one to +1.0 if that axis moves the robot the wrong way.
+    static final double DRIVE_SIGN = -1.0;
+    static final double STRAFE_SIGN = -1.0;
     // GoBILDA 5203 20:1: 446.28 ticks per revolution of the output shaft
     static final double TICKS_PER_REV = 446.28;
 
@@ -43,9 +46,10 @@ public class TeleOP extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            double drive  = deadband(gamepad1.left_stick_y);    // forward / back
-            double strafe = deadband(-gamepad1.left_stick_x);   // left / right
-            double turn   = deadband(gamepad1.right_stick_x);   // rotate in place
+            // This gamepad transposes the left stick axes: fore/aft arrives on X, left/right on Y.
+            double drive  = deadband(DRIVE_SIGN * gamepad1.left_stick_x);    // forward / back
+            double strafe = deadband(STRAFE_SIGN * gamepad1.left_stick_y);   // left / right
+            double turn   = deadband(gamepad1.right_stick_x);                // rotate in place
 
             // Mecanum kinematics
             double frontLeft  = drive + strafe + turn;
@@ -54,9 +58,7 @@ public class TeleOP extends LinearOpMode {
             double rearRight  = drive + strafe - turn;
 
             // Normalize so no value exceeds 1.0
-            double max = Math.max(1.0, Math.max(Math.abs(frontLeft),
-                    Math.max(Math.abs(frontRight),
-                    Math.max(Math.abs(rearLeft), Math.abs(rearRight)))));
+            double max = Math.max(1.0, Math.max(Math.abs(frontLeft), Math.max(Math.abs(frontRight),Math.max(Math.abs(rearLeft), Math.abs(rearRight)))));
 
             frontLeftDrive.setPower(frontLeft / max);
             frontRightDrive.setPower(frontRight / max);
